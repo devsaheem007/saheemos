@@ -12,7 +12,7 @@ import { buildRouter } from "./routes/index.js";
 
 export function createApp() {
   const app = express();
-  if (env.isProd) app.set("trust proxy", 1);
+  app.set("trust proxy", 1);
   app.use(helmet());
   app.use(cors({ origin: env.clientUrl, credentials: true }));
   app.use(compression());
