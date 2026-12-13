@@ -6,3 +6,5 @@ dist/
 uploads/
 *.log
 backups/
+
+.vercel
