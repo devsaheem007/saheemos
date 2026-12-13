@@ -1,6 +1,4 @@
 import express from 'express';
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
@@ -9,7 +7,7 @@ import { Notification, Setting, Announcement, Inquiry, getSettings } from '../mo
 import { asyncHandler, AppError, validate } from '../utils/errors.js';
 import { requirePerm } from '../middleware/security.js';
 import { audit } from '../utils/audit.js';
-import { env } from '../config/env.js';
+import { uploadPrivateFile, downloadPrivateFile } from '../utils/cloudinary.js';
 import { sendSms, smsEnabled } from '../utils/sms.js';
 
 /* ---------------- Notifications (own only) ---------------- */
@@ -39,32 +37,49 @@ settings.put('/', requirePerm('settings', 'u'), asyncHandler(async (req, res) =>
 const ALLOWED = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'application/pdf': '.pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx' };
-const uploadDir = path.resolve(env.uploadDir);
-fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadDir,
-    filename: (_req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + ALLOWED[file.mimetype]),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, cb) => (ALLOWED[file.mimetype] ? cb(null, true) : cb(new AppError(400, 'Only JPG, PNG, WebP, PDF, DOCX and XLSX files up to 5 MB are allowed'))),
 });
 export const uploads = express.Router();
-uploads.post('/', upload.single('file'), (req, res) => {
+uploads.post('/', upload.single('file'), asyncHandler(async (req, res) => {
   if (!req.file) throw new AppError(400, 'No file received');
-  audit(req, 'upload', 'files', req.file.filename);
-  res.status(201).json({ name: req.file.originalname.slice(0, 120), url: `/api/files/${req.file.filename}` });
-});
-// Files are only served to signed-in users. Names are 128-bit random, so they cannot be guessed.
+
+  const filename = crypto.randomBytes(16).toString('hex') + ALLOWED[req.file.mimetype];
+  await uploadPrivateFile(req.file.buffer, filename);
+
+  audit(req, 'upload', 'files', filename);
+  res.status(201).json({
+    name: req.file.originalname.slice(0, 120),
+    url: `/api/files/${filename}`,
+  });
+}));
+
+// Files are only served to signed-in users.
 export const files = express.Router();
-files.get('/:name', (req, res) => {
-  const name = path.basename(req.params.name);
-  const full = path.join(uploadDir, name);
-  if (!/^[a-f0-9]{32}\.(jpg|png|webp|pdf|docx|xlsx)$/.test(name) || !fs.existsSync(full)) throw new AppError(404, 'File not found');
+files.get('/:name', asyncHandler(async (req, res) => {
+  const name = req.params.name;
+  const match = /^([a-f0-9]{32})\.(jpg|png|webp|pdf|docx|xlsx)$/.exec(name);
+
+  if (!match) throw new AppError(404, 'File not found');
+
+  const buffer = await downloadPrivateFile(name);
+  const contentTypes = {
+    jpg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    pdf: 'application/pdf',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  };
+
+  res.setHeader('Content-Type', contentTypes[match[2]]);
+  res.setHeader('Content-Length', buffer.length);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'private, max-age=3600');
-  res.sendFile(full);
-});
+  res.send(buffer);
+}));
 
 /* ---------------- Public website API (no auth) ---------------- */
 export const publicApi = express.Router();
@@ -72,12 +87,22 @@ const LOGO_RE = /^\/api\/files\/([a-f0-9]{32}\.(?:jpg|png|webp))$/;
 // Serves ONLY the file currently set as the school logo. Other uploads stay private.
 publicApi.get('/logo', asyncHandler(async (_req, res) => {
   const m = LOGO_RE.exec((await getSettings()).logoUrl || '');
-  const full = m && path.join(uploadDir, m[1]);
-  if (!m || !fs.existsSync(full)) throw new AppError(404, 'No logo');
+  if (!m) throw new AppError(404, 'No logo');
+
+  const buffer = await downloadPrivateFile(m[1]);
+  const extension = m[1].split('.').pop();
+  const contentType = {
+    jpg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+  }[extension];
+
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Content-Length', buffer.length);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Cache-Control', 'public, max-age=3600');
-  res.sendFile(full);
+  res.send(buffer);
 }));
 publicApi.get('/site', asyncHandler(async (_req, res) => {
   const s = (await getSettings()).toObject();

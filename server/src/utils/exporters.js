@@ -1,8 +1,6 @@
-import fs from 'fs';
-import path from 'path';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
-import { env } from '../config/env.js';
+import { downloadPrivateFile } from './cloudinary.js';
 import { getSettings } from '../models/index.js';
 import { tabulate } from './tabulate.js';
 
@@ -11,8 +9,17 @@ const day = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v 
 export async function schoolInfo() {
   const s = await getSettings();
   const m = /^\/api\/files\/([a-f0-9]{32}\.(?:jpg|png))$/.exec(s.logoUrl || ''); // PDFKit cannot draw WebP
-  const p = m && path.join(path.resolve(env.uploadDir), m[1]);
-  return { schoolName: s.schoolName, address: s.address, logoPath: p && fs.existsSync(p) ? p : null };
+
+  let logoBuffer = null;
+  if (m) {
+    try {
+      logoBuffer = await downloadPrivateFile(m[1]);
+    } catch {
+      // Continue without a logo if it is unavailable.
+    }
+  }
+
+  return { schoolName: s.schoolName, address: s.address, logoBuffer };
 }
 
 export async function sendXlsx(res, filename, sheetName, rows) {
@@ -65,7 +72,7 @@ export function sendDocPdf(res, { filename, info, title, pairs = [], table, note
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}.pdf"`);
   doc.pipe(res);
-  if (info.logoPath) { try { doc.image(info.logoPath, 50, 45, { height: 44 }); doc.x = 50; doc.y = 100; } catch { /* unreadable logo: skip */ } }
+  if (info.logoBuffer) { try { doc.image(info.logoBuffer, 50, 45, { height: 44 }); doc.x = 50; doc.y = 100; } catch { /* unreadable logo: skip */ } }
   doc.font('Helvetica-Bold').fontSize(16).text(info.schoolName || 'School', 50);
   if (info.address) doc.font('Helvetica').fontSize(9).fillColor('#555').text(info.address);
   doc.moveDown(0.8).fillColor('#000').font('Helvetica-Bold').fontSize(13).text(title);

@@ -20,6 +20,11 @@ export const env = {
   jwtExpires: process.env.JWT_EXPIRES || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    apiKey: process.env.CLOUDINARY_API_KEY || '',
+    apiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  },
   libraryFinePerDay: Number(process.env.LIBRARY_FINE_PER_DAY || 10),
   smtp: {
     host: process.env.SMTP_HOST || '',
