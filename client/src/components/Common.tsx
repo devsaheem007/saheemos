@@ -90,5 +90,5 @@ export function PrintSheet({ title, onClose, children, pdf }: { title: string; o
 
 export function LangToggle() {
   const { lang, set } = useLang();
-  return <button className="btn-ghost !px-2.5 text-xs" onClick={() => set(lang === 'ur' ? 'en' : 'ur')} aria-label="Language">{lang === 'ur' ? 'English' : 'اردو'}</button>;
+  return <button className="btn-ghost min-h-10 min-w-10 shrink-0 !px-1 text-xs sm:min-w-0 sm:!px-2.5" onClick={() => set(lang === 'ur' ? 'en' : 'ur')} aria-label="Language"><span className="sm:hidden">{lang === 'ur' ? 'EN' : 'اردو'}</span><span className="hidden sm:inline">{lang === 'ur' ? 'English' : 'اردو'}</span></button>;
 }

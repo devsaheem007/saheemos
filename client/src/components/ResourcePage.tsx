@@ -89,7 +89,7 @@ export function ResourcePage({ cfg, toolbar, renderActions, extraParams }: {
           <Empty title={q ? 'No matches' : t('No {x} yet', { x: t(cfg.title) })} hint={q ? 'Try a different search.' : undefined} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-max">
               <thead className="bg-sand-200 dark:bg-charcoal"><tr>{cfg.columns.map((c) => <th key={c.key} className="th">{t(c.label)}</th>)}<th className="th text-end">{t('Actions')}</th></tr></thead>
               <tbody>
                 {data.items.map((row: any) => (

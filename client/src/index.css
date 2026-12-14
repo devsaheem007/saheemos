@@ -36,3 +36,23 @@ html[lang='ur'] body, html[lang='ur'] h1, html[lang='ur'] h2, html[lang='ur'] h3
 html[lang='ur'] body { line-height: 1.85; }
 html[lang='ur'] .font-brand { font-family: Sora, 'Manrope', sans-serif; }
 html[dir='rtl'] input[type='email'], html[dir='rtl'] input[type='tel'], html[dir='rtl'] input[type='number'], html[dir='rtl'] input[type='password'] { text-align: end; }
+
+
+/* Responsive layout safeguards */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body, #root { min-width: 320px; width: 100%; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; }
+  img, video, canvas, svg { max-width: 100%; }
+  input, select, textarea { min-width: 0; max-width: 100%; }
+}
+@layer components {
+  .btn, .btn-ghost, .btn-danger { min-height: 2.5rem; }
+}
+@media (max-width: 639px) {
+  main { min-width: 0; }
+  main .card { min-width: 0; }
+  main h1 { overflow-wrap: anywhere; }
+  main button, main a.btn, main a.btn-ghost { max-width: 100%; }
+}

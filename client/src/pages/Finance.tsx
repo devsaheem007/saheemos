@@ -31,7 +31,7 @@ function Receipts({ invoice, onClose }: { invoice: any; onClose: () => void }) {
       {isLoading ? <p className="text-sm">Loading…</p> : !data?.length ? <p className="text-sm opacity-70">No payments recorded yet.</p> : (
         <ul className="divide-y divide-sand text-sm dark:divide-charcoal">
           {data.map((p: any) => (
-            <li key={p._id} className="flex items-center justify-between py-2">
+            <li key={p._id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>{p.receiptNo} · {dateStr(p.createdAt)} · {p.method}<br /><b>{money(p.amount)}</b></span>
               <button className="btn-ghost" onClick={() => setPrint(p)}><Printer size={14} />Receipt</button>
             </li>))}
@@ -63,7 +63,7 @@ export default function Finance() {
   return (
     <div>
       {summary.data && (
-        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mb-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 md:grid-cols-4">
           {[['Collected this month', summary.data.income], ['Expenses this month', summary.data.expenses], ['Net this month', summary.data.net], ['Outstanding balance', summary.data.outstanding]].map(([l, v]: any) => (
             <div key={l} className="card p-4"><p className="text-xs font-semibold opacity-60">{l}</p><p className="font-display text-xl font-extrabold">{money(v)}</p></div>))}
         </div>)}

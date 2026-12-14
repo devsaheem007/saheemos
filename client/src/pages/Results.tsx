@@ -48,8 +48,8 @@ function Entry({ exam }: { exam: any }) {
       </div>
       {!subject ? <Empty title="Choose a subject" /> : (
         <ul className="divide-y divide-sand dark:divide-charcoal">{(students.data || []).map((s: any) => (
-          <li key={s._id} className="flex items-center justify-between gap-3 px-4 py-2"><span className="text-sm">{s.name} <span className="opacity-50">{s.admissionNo}</span></span>
-            <input type="number" min={0} max={entry?.maxMarks} className="input !w-24" value={vals[s._id] ?? ''} onChange={(e) => setVals({ ...vals, [s._id]: e.target.value })} aria-label={`Marks for ${s.name}`} /></li>))}</ul>)}
+          <li key={s._id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-4 py-2"><span className="text-sm">{s.name} <span className="opacity-50">{s.admissionNo}</span></span>
+            <input type="number" min={0} max={entry?.maxMarks} className="input !w-24 shrink-0" value={vals[s._id] ?? ''} onChange={(e) => setVals({ ...vals, [s._id]: e.target.value })} aria-label={`Marks for ${s.name}`} /></li>))}</ul>)}
     </div>
   );
 }
@@ -86,7 +86,7 @@ function ClassSheet({ exam }: { exam: any }) {
   if (!data?.length) return <Empty title="No marks entered for this exam yet" />;
   return (
     <div><div className="mb-2 flex justify-end gap-2">{(['xlsx', 'pdf'] as const).map((f) => <button key={f} className="btn-ghost" onClick={() => downloadFile('/results/class-summary', { exam: exam._id, format: f }, `class-results.${f}`).catch((e) => toast.err(errMsg(e)))}>{f === 'xlsx' ? t('Excel') : 'PDF'}</button>)}</div>
-    <div className="card overflow-x-auto"><table className="w-full"><thead className="bg-sand-200 dark:bg-charcoal"><tr>{['Rank', 'Student', 'Total', 'Out of', '%', 'Grade'].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
+    <div className="card overflow-x-auto"><table className="w-full min-w-max"><thead className="bg-sand-200 dark:bg-charcoal"><tr>{['Rank', 'Student', 'Total', 'Out of', '%', 'Grade'].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
       <tbody>{data.map((r: any) => <tr key={r.student?._id} className="border-t border-sand dark:border-charcoal"><td className="td">{r.rank}</td><td className="td">{r.student?.name}</td><td className="td">{r.total}</td><td className="td">{r.max}</td><td className="td">{r.percentage}</td><td className="td font-semibold">{r.grade}</td></tr>)}</tbody></table></div></div>
   );
 }

@@ -82,8 +82,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <p className="mb-1 px-2 text-xs font-semibold text-sand/50">{t(g.title)}</p>
             {items.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.end} onClick={onNavigate}
-                className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${isActive ? 'bg-sand text-forest font-semibold' : 'text-sand/85 hover:bg-white/10'}`}>
-                <i.icon size={16} />{t(i.label)}{i.to === '/app/messages' && !!unread && <span className="ms-auto rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unread}</span>}
+                className={({ isActive }) => `flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition ${isActive ? 'bg-sand text-forest font-semibold' : 'text-sand/85 hover:bg-white/10'}`}>
+                <i.icon size={16} className="shrink-0" /><span className="min-w-0">{t(i.label)}</span>{i.to === '/app/messages' && !!unread && <span className="ms-auto rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unread}</span>}
               </NavLink>))}
           </div>);
       })}
@@ -116,24 +116,24 @@ export function AppLayout() {
         {open && (
           <motion.div className="fixed inset-0 z-40 flex lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-charcoal-900/60" onClick={() => setOpen(false)} />
-            <motion.aside initial={{ x: isRtl() ? 280 : -280 }} animate={{ x: 0 }} exit={{ x: isRtl() ? 280 : -280 }} transition={{ type: 'tween', duration: 0.2 }} className="relative h-full w-64 bg-forest">
+            <motion.aside initial={{ x: isRtl() ? 280 : -280 }} animate={{ x: 0 }} exit={{ x: isRtl() ? 280 : -280 }} transition={{ type: 'tween', duration: 0.2 }} className="relative h-full w-[min(20rem,calc(100vw-2.5rem))] max-w-full bg-forest shadow-2xl">
               <button className="absolute end-3 top-4 text-sand" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
               <Sidebar onNavigate={() => setOpen(false)} />
             </motion.aside>
           </motion.div>)}
       </AnimatePresence>
 
-      <header className="no-print sticky top-0 z-30 flex items-center gap-3 border-b border-sand bg-ivory/90 px-4 py-3 backdrop-blur dark:border-charcoal dark:bg-charcoal-900/90">
-        <button className="btn-ghost !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={18} /></button>
-        <div className="min-w-0 flex-1"><Breadcrumb /></div>
+      <header className="no-print sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-sand bg-ivory/95 px-3 py-2 backdrop-blur sm:gap-3 sm:px-4 sm:py-3 dark:border-charcoal dark:bg-charcoal-900/95">
+        <button className="btn-ghost min-h-10 min-w-10 !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={18} /></button>
+        <div className="min-w-0 flex-1 overflow-hidden"><div className="truncate"><Breadcrumb /></div></div>
         <LangToggle />
-        <button className="btn-ghost !p-2" onClick={toggle} aria-label="Toggle dark theme">{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
-        <Link to="/app/notifications" className="btn-ghost relative !p-2" aria-label="Notifications">
+        <button className="btn-ghost min-h-10 min-w-10 !p-2" onClick={toggle} aria-label="Toggle dark theme">{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+        <Link to="/app/notifications" className="btn-ghost relative min-h-10 min-w-10 !p-2" aria-label="Notifications">
           <Bell size={16} />
           {!!notif?.unread && <span className="absolute -end-1 -top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{notif.unread > 9 ? '9+' : notif.unread}</span>}
         </Link>
         <div className="group relative">
-          <button className="btn-ghost !px-2.5" aria-haspopup="menu">{user!.name.split(' ')[0]}</button>
+          <button className="btn-ghost min-h-10 min-w-10 max-w-24 shrink-0 truncate !px-2 sm:max-w-none sm:!px-2.5" aria-haspopup="menu"><span className="sm:hidden">{user!.name.trim().charAt(0)}</span><span className="hidden sm:inline">{user!.name.split(' ')[0]}</span></button>
           <div className="invisible absolute end-0 mt-1 w-52 rounded-lg border border-sand bg-white p-1 text-sm shadow-lg group-focus-within:visible group-hover:visible dark:border-charcoal dark:bg-charcoal-800" role="menu">
             <p className="px-3 py-2 text-xs opacity-60">{user!.email}<br />{user!.role.replace(/_/g, ' ')}</p>
             <Link to="/app/profile" className="block rounded px-3 py-2 hover:bg-sand-200 dark:hover:bg-charcoal" role="menuitem">{t('Profile & password')}</Link>

@@ -6,9 +6,9 @@ import { Empty, PageTitle, Skeleton } from '../components/Common';
 import { t } from '../lib/i18n';
 
 const Stat = ({ label, value, i }: { label: string; value: any; i: number }) => (
-  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="card p-4">
+  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="card min-w-0 p-4">
     <p className="text-xs font-semibold opacity-60">{t(label)}</p>
-    <p className="mt-1 font-display text-2xl font-extrabold">{value}</p>
+    <p className="mt-1 break-words font-display text-xl font-extrabold sm:text-2xl">{value}</p>
   </motion.div>
 );
 
@@ -27,7 +27,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageTitle title="Dashboard" sub="Live figures from your school's records" />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{stats.map(([l, v], i) => <Stat key={l} label={l} value={v} i={i} />)}</div>
+      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 md:grid-cols-4">{stats.map(([l, v], i) => <Stat key={l} label={l} value={v} i={i} />)}</div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {d.pendingFees && (
           <div className="card p-4"><h2 className="mb-2 font-bold">{t('Fee collection, last 6 months')}</h2>

@@ -57,16 +57,16 @@ export default function Attendance() {
         <div className="card mb-6 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand p-3 dark:border-charcoal">
             <h2 className="font-bold">Register for {date}</h2>
-            <div className="flex gap-2"><button className="btn-ghost" onClick={() => { const m: any = {}; (roster.data || []).forEach((p: any) => (m[p._id] = marks[p._id] || 'present')); setMarks(m); }}>{t('Mark all present')}</button>
+            <div className="flex flex-wrap gap-2"><button className="btn-ghost" onClick={() => { const m: any = {}; (roster.data || []).forEach((p: any) => (m[p._id] = marks[p._id] || 'present')); setMarks(m); }}>{t('Mark all present')}</button>
               <button className="btn" onClick={save} disabled={busy}>{busy && <Loader2 size={14} className="animate-spin" />}{t('Save attendance')}</button></div>
           </div>
           {kind === 'student' && !cls ? <Empty title="Choose a class" hint="Pick a class above to load its register." /> : roster.isLoading ? <Skeleton /> : !(roster.data || []).length ? <Empty title="No active people found" /> : (
             <ul className="divide-y divide-sand dark:divide-charcoal">
               {roster.data.map((p: any) => (
                 <li key={p._id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                  <span className="text-sm font-medium">{p.name} <span className="opacity-50">{p.admissionNo || p.employeeId}</span></span>
-                  <div className="flex gap-1" role="group" aria-label={`Status for ${p.name}`}>
-                    {STATUS.map((s) => <button key={s} onClick={() => setMarks({ ...marks, [p._id]: s })} aria-pressed={marks[p._id] === s} className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${marks[p._id] === s ? tone[s] : 'bg-sand text-charcoal dark:bg-charcoal dark:text-sand'}`}>{t(s)}</button>)}
+                  <span className="min-w-0 break-words text-sm font-medium">{p.name} <span className="opacity-50">{p.admissionNo || p.employeeId}</span></span>
+                  <div className="flex flex-wrap gap-1" role="group" aria-label={`Status for ${p.name}`}>
+                    {STATUS.map((s) => <button key={s} onClick={() => setMarks({ ...marks, [p._id]: s })} aria-pressed={marks[p._id] === s} className={`min-h-9 rounded-full px-2 py-1 text-xs font-semibold capitalize transition ${marks[p._id] === s ? tone[s] : 'bg-sand text-charcoal dark:bg-charcoal dark:text-sand'}`}>{t(s)}</button>)}
                   </div>
                 </li>))}
             </ul>)}
@@ -78,7 +78,7 @@ export default function Attendance() {
           <div className="flex flex-wrap gap-2"><input type="month" className="input !w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Month" />{(['xlsx', 'pdf'] as const).map((f) => <button key={f} className="btn-ghost" onClick={() => downloadFile('/attendance/summary', { kind, month, class: kind === 'student' && cls ? cls : undefined, format: f }, `attendance-${month}.${f}`).catch((e) => toast.err(errMsg(e)))}>{f === 'xlsx' ? t('Excel') : 'PDF'}</button>)}</div>
         </div>
         {summary.isLoading ? <Skeleton rows={3} /> : !summary.data?.items.length ? <Empty title="No attendance recorded for this month" /> : (
-          <div className="overflow-x-auto"><table className="w-full"><thead className="bg-sand-200 dark:bg-charcoal"><tr>{['Name', 'Present', 'Late', 'Absent', 'Leave', 'Attendance'].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
+          <div className="overflow-x-auto"><table className="w-full min-w-max"><thead className="bg-sand-200 dark:bg-charcoal"><tr>{['Name', 'Present', 'Late', 'Absent', 'Leave', 'Attendance'].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
             <tbody>{summary.data.items.map((r: any) => <tr key={r.person} className="border-t border-sand dark:border-charcoal"><td className="td">{r.name}</td><td className="td">{r.present}</td><td className="td">{r.late}</td><td className="td">{r.absent}</td><td className="td">{r.leave}</td><td className="td font-semibold">{r.percentage}%</td></tr>)}</tbody></table></div>)}
       </div>
     </div>

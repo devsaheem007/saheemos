@@ -26,13 +26,13 @@ export function PublicLayout() {
       <header className="sticky top-0 z-30 border-b border-sand bg-ivory/90 backdrop-blur dark:border-charcoal dark:bg-charcoal-900/90">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold text-forest dark:text-sand"><SchoolLogo site={data} h={36} />{data?.schoolName || 'Our School'}</Link>
-          <nav className="hidden items-center gap-5 text-sm font-medium md:flex" aria-label="Public">
+          <nav className="hidden items-center gap-3 text-sm font-medium lg:flex xl:gap-5" aria-label="Public">
             {links.map(([to, l]) => <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'text-forest underline underline-offset-4 dark:text-sage-300' : 'hover:underline')}>{t(l)}</NavLink>)}
             <LangToggle /><Link to="/login" className="btn !py-1.5">{t('Portal sign-in')}</Link>
           </nav>
-          <button className="btn-ghost !p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X size={18} /> : <Menu size={18} />}</button>
+          <button className="btn-ghost min-h-11 min-w-11 !p-2 lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
-        {open && <nav className="flex flex-col gap-1 border-t border-sand p-3 md:hidden dark:border-charcoal">{links.map(([to, l]) => <Link key={to} to={to} onClick={() => setOpen(false)} className="rounded px-3 py-2 hover:bg-sand-200 dark:hover:bg-charcoal">{t(l)}</Link>)}<div className="flex gap-2"><LangToggle /><Link to="/login" className="btn mt-1 flex-1">{t('Portal sign-in')}</Link></div></nav>}
+        {open && <nav className="flex flex-col gap-2 border-t border-sand px-4 py-3 lg:hidden dark:border-charcoal">{links.map(([to, l]) => <Link key={to} to={to} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-sand-200 dark:hover:bg-charcoal">{t(l)}</Link>)}<div className="mt-2 flex flex-col gap-2 border-t border-sand pt-3 sm:flex-row sm:items-center dark:border-charcoal"><LangToggle /><Link to="/login" className="btn min-h-11 w-full sm:mt-0 sm:flex-1">{t('Portal sign-in')}</Link></div></nav>}
       </header>
       <main><Outlet /></main>
       <footer className="mt-10 bg-forest px-4 py-8 text-sand">
@@ -52,7 +52,7 @@ export function Home() {
       <div className="mx-auto max-w-5xl px-4 py-20">
         <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl text-4xl font-extrabold leading-tight md:text-5xl">{data?.tagline || data?.schoolName || 'Welcome'}</motion.h1>
         {data?.about && <p className="mt-4 max-w-xl text-sand/90">{data.about.slice(0, 220)}{data.about.length > 220 ? '…' : ''}</p>}
-        <div className="mt-8 flex gap-3"><Link to="/admissions" className="btn !bg-sand !text-forest">{t('Apply for admission')}</Link><Link to="/about" className="btn-ghost !border-sand/40 !text-sand">{t('Learn more')}</Link></div>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><Link to="/admissions" className="btn min-h-11 w-full sm:w-auto !bg-sand !text-forest">{t('Apply for admission')}</Link><Link to="/about" className="btn-ghost min-h-11 w-full sm:w-auto !border-sand/40 !text-sand">{t('Learn more')}</Link></div>
       </div>
     </section>
     {data?.principalMessage && <Section title={`A message from ${data.principalName || 'our principal'}`}><p className="max-w-3xl whitespace-pre-line leading-relaxed">{data.principalMessage}</p></Section>}
